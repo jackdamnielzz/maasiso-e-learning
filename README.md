@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MaasISO E-learning
 
-## Getting Started
+Production-oriented LMS foundation built with Next.js, Supabase, Mollie and shadcn/ui.
 
-First, run the development server:
+## Stack
+
+- Next.js (App Router, TypeScript)
+- Tailwind + shadcn/ui
+- Supabase (Auth, Postgres, RLS)
+- Mollie payments
+- Vercel deploy target
+
+## Design and branding
+
+- Mandatory branding rules are documented in `docs/brand-guidelines.md`.
+- Brand tokens are defined centrally in `src/app/globals.css`.
+- New UI changes must pass the brand checklist before merge.
+- Run `npm run brand:check` to validate brand compliance automatically.
+- Slide-based course authoring is documented in `docs/course-authoring.md`.
+
+## Quick start
+
+1. Install dependencies.
+
+```bash
+npm install
+```
+
+2. Configure environment variables.
+
+```bash
+cp .env.example .env.local
+```
+
+3. Create a Supabase project and run migrations.
+
+- Execute `supabase/migrations/0001_initial_schema.sql` in Supabase SQL editor.
+- Execute `supabase/migrations/0002_lesson_assignments.sql` in Supabase SQL editor.
+- Optionally execute `supabase/seeds/001_seed.sql`.
+
+4. Start development server.
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Implemented API routes
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `POST /api/payments/mollie/create`
+- `POST /api/payments/mollie/webhook`
+- `POST /api/access-codes/redeem`
+- `GET /api/courses`
+- `GET /api/courses/:id`
+- `POST /api/lessons/:id/progress`
+- `GET|PUT|DELETE /api/lessons/:id/notes`
+- `GET|PUT /api/lessons/:id/assignment`
+- `POST /api/orgs`
+- `POST /api/orgs/:id/teams`
+- `POST /api/orgs/:id/seats/assign`
+- `GET|POST /api/discussions/threads`
+- `GET /api/discussions/threads/:id`
+- `GET|POST /api/discussions/posts`
+- `GET /api/reports/courses.csv`
+- `GET /api/reports/progress.csv`
+- `GET /api/integration/v1/courses`
+- `GET /api/integration/v1/enrollments`
+- `POST /api/support/tickets`
+- `GET /api/certificates/:id` (verification by token value)
+- `GET /api/certificates/:id/download`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Notes
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Admin and trainer API actions enforce 2FA checks (via `profiles.two_factor_enabled`).
+- API key endpoints require `x-api-key` header with matching hash in `api_keys` table.
+- Payment webhook validates `?secret=` against `MOLLIE_WEBHOOK_SECRET`.
